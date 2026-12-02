@@ -73,11 +73,11 @@ Products can also be **nested**, and functions may return pairs.
 /- __Exercise (difficulty: 1/4)__ Construct values of the given types.
 Notice where the parentheses occur. -/
 
-example : Nat × Nat           := sorry
-example : (Nat × Bool) × Nat  := sorry
-example : Nat × (Bool × Nat)  := sorry
-example : Nat → (Nat × Nat)   := sorry
-example : Nat → (Nat × Bool)  := sorry
+example : Nat × Nat           := (3, 3)
+example : (Nat × Bool) × Nat  := ((3, true), 4)
+example : Nat × (Bool × Nat)  := (3, (false, 3))
+example : Nat → (Nat × Nat)   := fun x => (x, 3)
+example : Nat → (Nat × Bool)  := fun x => (x, false)
 
 /-
 Parentheses matter. In general,
@@ -122,13 +122,13 @@ example : swapNatBool (0, false) = (false, 0) := by rfl
 /- __Exercise (difficulty: 1/4)__ Define the following functions using projections. -/
 
 def sumComponents (p : Nat × Nat) : Nat :=
-  sorry
+  p.1 + p.2
 
 def keepFirstAndDoubleSecond (p : Nat × Nat) : Nat × Nat :=
-  sorry
+  (p.1, 2*p.2)
 
-example : sumComponents (3, 4) = 7                  := by sorry
-example : keepFirstAndDoubleSecond (3, 4) = (3, 8)  := by sorry
+example : sumComponents (3, 4) = 7                  := by rfl
+example : keepFirstAndDoubleSecond (3, 4) = (3, 8)  := by rfl
 
 end Projections
 
@@ -157,21 +157,22 @@ example (p : Nat × Bool): swapNatBool₂ p  = swapNatBool p := by rfl
 /- __Exercise (difficulty: 1/4)__ Define the following functions using pattern matching. -/
 
 def addPair : Nat × Nat → Nat
-  := sorry
+  | (a, b) => a + b
 
 def mulPair : Nat × Nat → Nat
-  := sorry
+  | (a, b) => a * b
 
-example : addPair (3, 4) = 7  := by sorry
-example : mulPair (3, 4) = 12 := by sorry
+example : addPair (3, 4) = 7  := by rfl
+example : mulPair (3, 4) = 12 := by rfl
 
 /- __Exercise (difficulty: 1/4)__ The Boolean component chooses which number to return. -/
 
 def chooseFromPair : (Nat × Nat) × Bool → Nat
-  := sorry
+  | ((a, _), true) => a
+  | ((_, b), false) => b
 
-example : chooseFromPair ((10, 20), true)  = 10 := by sorry
-example : chooseFromPair ((10, 20), false) = 20 := by sorry
+example : chooseFromPair ((10, 20), true)  = 10 := by rfl
+example : chooseFromPair ((10, 20), false) = 20 := by rfl
 
 end Pattern_matching
 
@@ -200,12 +201,13 @@ Then, prove that applying `rev4` twice is the identity function.
 -/
 
 def rev4: Nat × Nat × Nat × Nat → Nat × Nat × Nat × Nat
-  := sorry
+  | (a, b, c, d) => (d, c, b, a)
 
-example : rev4 (1,2,3,4) = (4,3,2,1) := by sorry
+example : rev4 (1,2,3,4) = (4,3,2,1) := by rfl
 
 theorem rev4_rev4_equiv_id4 : ∀ t : Nat × Nat × Nat × Nat, rev4 (rev4 t) = t := by
-  sorry
+  intro t
+  simp[rev4]
 
 /-
 We can use pattern matching also on nested pairs. As usual, the wildcard `_` can match everything.
@@ -224,12 +226,16 @@ example : addTwoPairs ((1, 2), (3, 4)) = 10 := by rfl
 -/
 
 def minOrMax : (Nat × Nat) × Bool → Nat
-  := sorry
+  | ((n, m), false) => min n m
+  | ((n, m), true) => max n m
 
-example : minOrMax ((1, 2), false) = 1 := by sorry
-example : minOrMax ((3, 2), false) = 2 := by sorry
-example : minOrMax ((1, 3), true)  = 3 := by sorry
-example : minOrMax ((4, 2), true)  = 4 := by sorry
+def minOrMax₂ : (Nat × Nat) × Bool → Nat :=
+  fun ((n, m), b) => if b then max n m else min n m
+
+example : minOrMax ((1, 2), false) = 1 := by rfl
+example : minOrMax ((3, 2), false) = 2 := by rfl
+example : minOrMax ((1, 3), true)  = 3 := by rfl
+example : minOrMax ((4, 2), true)  = 4 := by rfl
 
 end Tuples
 
@@ -247,18 +253,18 @@ applies two computations to the same input and returns both results.
 def bothResultsN (f g : Nat → Nat) (n : Nat) : Nat × Nat :=
   (f n, g n)
 
-example : bothResultsN Nat.succ (Nat.pred) 2 = (1,3) := sorry
-example : bothResultsN Nat.succ (fun n => n+n) 5 = sorry := sorry
+example : bothResultsN Nat.succ (Nat.pred) 2 = (3, 1) := rfl
+example : bothResultsN Nat.succ (fun n => n+n) 5 = (6, 10) := rfl
 
 /- __Exercise (difficulty: 1/4)__ Define a function `minMax` that takes as input two numbers,
 and returns a pair where the left element is the smaller input and right element if the the larger input. -/
 
 def minMax (a b : Nat) : Nat × Nat :=
-  sorry
+  if a < b then (a, b) else (b, a)
 
-example : minMax 3 8 = (3, 8) := by sorry
-example : minMax 8 3 = (3, 8) := by sorry
-example : minMax 4 4 = (4, 4) := by sorry
+example : minMax 3 8 = (3, 8) := by rfl
+example : minMax 8 3 = (3, 8) := by rfl
+example : minMax 4 4 = (4, 4) := by rfl
 
 end Functions_returning_pairs
 
@@ -284,13 +290,15 @@ def emptyTuple : Unit := ()
 /- __Exercise (difficulty: 1/4)__ Prove that type `Unit` is inhabited. -/
 
 theorem unit_inhabited : ∃ x : Unit, x = () := by
-  sorry
+  exact ⟨(), rfl⟩
 
 /- __Exercise (difficulty: 1/4)__ Prove that two elements of type `Unit` must be identical.
 Hint: by case analysis. -/
 
 theorem unit_unique (x y : Unit) : x = y := by
-  sorry
+  cases x
+  cases y
+  rfl
 
 /-
 __Exercise (difficulty: 1/4)__ Show that pairing a number with `()` adds no information.
@@ -301,16 +309,16 @@ Split the proof in 3 parts:
 -/
 
 def removeUnitRight (p : Nat × Unit) : Nat :=
-  sorry
+  p.1
 
 def addUnitRight (n : Nat) : Nat × Unit :=
-  sorry
+  (n, ())
 
 theorem remove_comp_add_id (n : Nat): removeUnitRight (addUnitRight n) = n := by
-  sorry
+  rfl
 
 theorem add_comp_remove_id (p : Nat × Unit): addUnitRight (removeUnitRight p) = p := by
-  sorry
+  rfl
 
 end Unit_type
 
@@ -447,10 +455,10 @@ def swapBoolNat : Bool × Nat → Nat × Bool
 /- __Exercise (difficulty: 1/4)__ Prove both round trips. -/
 
 theorem swapBoolNat_comp_swapNatBool_id (p : Nat × Bool) : swapBoolNat (swapNatBool p) = p := by
-  sorry
+  rfl
 
 theorem swapNatBool_comp_swapBoolNat_id (p : Bool × Nat) : swapNatBool (swapBoolNat p) = p := by
-  sorry
+  rfl
 
 end Type_isomorphisms
 
@@ -510,10 +518,10 @@ example : uncurryN (fun (n m : Nat) => n + m)          (3, 4) = 7 := by rfl
 /- __Exercise (difficulty: 1/4)__ Prove the type isomorphism. -/
 
 theorem curryN_uncurryN (f : Nat → Nat → Nat) : curryN (uncurryN f) = f := by
-  sorry
+  rfl
 
 theorem uncurryN_curryN (f : Nat × Nat → Nat) : uncurryN (curryN f) = f := by
-  sorry
+  rfl
 
 end Currying
 
@@ -559,7 +567,7 @@ structure has one constructor carrying all its fields.
 -/
 
 def getX : Point → Nat
-  | { x, y } => x
+  | { x, y}  => x
 
 /-
 Lean reports a warning for `y` because the pattern binds both fields of the

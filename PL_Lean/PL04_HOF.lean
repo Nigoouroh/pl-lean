@@ -636,11 +636,11 @@ def sumBelow (f : Nat → Nat) (n : Nat) : Nat :=
 
 /- __Exercise__ Resolve the sorry's. -/
 
-example : sumBelow (λ _ => 1) 7 = sorry         := by sorry
-example : sumBelow (λ n => n) 5 = sorry         := by sorry
-example : sumBelow (λ n => n) 6 = sorry         := by sorry
-example : sumBelow (λ n => 2 * n - 1) 6 = sorry := by sorry
-example : sumBelow (λ n => 2 * n - 1) 7 = sorry := by sorry
+example : sumBelow (λ _ => 1) 7 = 7         := by rfl
+example : sumBelow (λ n => n) 5 = 10         := by rfl
+example : sumBelow (λ n => n) 6 = 15         := by rfl
+example : sumBelow (λ n => 2 * n - 1) 6 = 25 := by rfl
+example : sumBelow (λ n => 2 * n - 1) 7 = 36 := by rfl
 
 /-
 __Exercise (difficulty: 1/4)__ Prove that summing the constant `1` counts the elements in the range.
@@ -648,7 +648,11 @@ __Exercise (difficulty: 1/4)__ Prove that summing the constant `1` counts the el
 
 theorem sumBelow_one (n : Nat) :
     sumBelow (fun _ => 1) n = n := by
-  sorry
+    induction n with
+    | zero => rfl
+    | succ n' ih =>
+      simp[sumBelow]
+      rw[ih]
 
 /-
 __Exercise__ (**difficulty: 1/4**): define `sumOfSquares` by supplying an
@@ -656,11 +660,11 @@ anonymous squaring function to `sumBelow`.  Do not write another recursion.
 -/
 
 def sumOfSquares (n : Nat) : Nat :=
-  sorry
+  sumBelow (fun x => x * x) n
 
-example : sumOfSquares 0 = 0  := by sorry
-example : sumOfSquares 4 = 14 := by sorry
-example : sumOfSquares 6 = 55 := by sorry
+example : sumOfSquares 0 = 0  := by rfl
+example : sumOfSquares 4 = 14 := by rfl
+example : sumOfSquares 6 = 55 := by rfl
 
 
 /-
@@ -682,11 +686,13 @@ __Exercise (difficulty: 1/4)__ Define the function `anyBelow`, that returns `tru
 whenever there **exists** some element in the range `0,...,n-1` that satisfies `p`.
 -/
 def anyBelow (p : Nat → Bool) (n : Nat) : Bool :=
-  sorry
+  match countBelow p n with
+  | 0 => false
+  | _ => true
 
-example : anyBelow (fun i => eqN i 7) 10  = true := by sorry
-example : anyBelow (fun i => eqN i 11) 10 = false := by sorry
-example : anyBelow (fun i => eqN i 10) 10 = false := by sorry
+example : anyBelow (fun i => eqN i 7) 10  = true := by rfl
+example : anyBelow (fun i => eqN i 11) 10 = false := by rfl
+example : anyBelow (fun i => eqN i 10) 10 = false := by rfl
 
 /-
 __Exercise (difficulty: 1/4)__ Define the function `allBelow`, that returns `true`
@@ -694,11 +700,11 @@ whenever **all** the elements in the range `0,...,n-1` satisfy `p`.
 -/
 
 def allBelow (p : Nat → Bool) (n : Nat) : Bool :=
-  sorry
+  countBelow p n == n
 
-example : allBelow (fun i => eqN (addN i 0) i) 50 = true := by sorry
-example : allBelow (fun i => eqN (doubleN i) i) 10 = false := by sorry
-example : allBelow (fun i => ltN i 10) 10 = true := by sorry
+example : allBelow (fun i => eqN (addN i 0) i) 50 = true := by rfl
+example : allBelow (fun i => eqN (doubleN i) i) 10 = false := by rfl
+example : allBelow (fun i => ltN i 10) 10 = true := by rfl
 
 
 end Bounded_experiments
@@ -721,10 +727,10 @@ __Exercise (difficulty: 1/4)__ Define `repeatAdd k a`, which returns a function 
 -/
 
 def repeatAdd (k a : Nat) : Nat → Nat :=
-  sorry
+  fun n => n + k * a
 
-example : repeatAdd 3 5 10 = 25 := by sorry
-example : repeatAdd 0 5 10 = 10 := by sorry
+example : repeatAdd 3 5 10 = 25 := by rfl
+example : repeatAdd 0 5 10 = 10 := by rfl
 
 /-
 __Exercise (difficulty: 1/4)__ Prove theorem `repeatAdd_succ_left`. Hint: you do not need induction.
@@ -733,12 +739,23 @@ __Exercise (difficulty: 1/4)__ Prove theorem `repeatAdd_succ_left`. Hint: you do
 theorem repeatAdd_succ_left (a b c : Nat) : repeatAdd (a+1) b c = addN (repeatAdd a b c) b := by
   sorry
 
+
+
 /-
 __Exercise (difficulty: 2/4)__ Prove the following equivalence between `repeatAdd` and `mulN`.
 -/
 
 theorem repeatAdd_eq_mulN (a b : Nat) : repeatAdd b a 0 = mulN a b := by
-  sorry
+  induction b with
+  | zero =>
+    dsimp [repeatAdd, mulN]
+    simp
+  | succ b' ih =>
+    unfold repeatAdd mulN
+    rw [<-ih]
+    sorry
+
+
 
 end Exercises_repeated_additions
 
@@ -759,6 +776,7 @@ it remains a witness below `n+1`.
 theorem anyBelow_grows (p : Nat → Bool) (n : Nat)
     (h : anyBelow p n = true) : anyBelow p (n + 1) = true := by
   sorry
+
 
 /-
 __Exercise (difficulty: 2/4)__ Prove that the predicate which always returns `true`
@@ -847,7 +865,7 @@ its balance is increased exactly by `n`. -/
 
 theorem depositBank_same (a : Nat) (n : Nat) (b : Bank) :
     depositBank a n b a = b a + n := by
-  sorry
+  simp[depositBank]
 
 /- __Exercise (difficulty: 1/4)__ Prove that if a user deposits `n`, then
 the balance of any other account is preserved. -/
@@ -856,16 +874,21 @@ theorem depositBank_other
     (a x : Nat) (n : Nat) (b : Bank)
     (h : x ≠ a) :
     depositBank a n b x = b x := by
-  sorry
+  simp[depositBank, h]
+
 
 /- __Exercise (difficulty: 1/4)__ Define an operation to withdraw from the bank.
 If the account does not contain sufficient funds, then the operation has no effect. -/
 
 def withdrawBank (a : Nat) (n : Nat) (b : Bank) : Bank :=
-  sorry
+  fun x =>
+    if x = a then
+      if b a < n then b a else b a - n
+    else
+      b x
 
-example : withdrawBank 3 20  (depositBank 3 100 emptyBank) 3 = 80  := by sorry
-example : withdrawBank 3 120 (depositBank 3 100 emptyBank) 3 = 100 := by sorry
+example : withdrawBank 3 20  (depositBank 3 100 emptyBank) 3 = 80  := by rfl
+example : withdrawBank 3 120 (depositBank 3 100 emptyBank) 3 = 100 := by rfl
 
 /- __Exercise (difficulty: 2/4)__ Prove that two deposits on the same account have the
 same effect of a single deposit of the sum of the amounts.
@@ -889,7 +912,15 @@ This is useful when the definition being studied contains the same test.
 -/
 
 theorem depositBank_additivity (a n1 n2 : Nat) : (depositBank a n2) ∘ (depositBank a n1) = depositBank a (n1 + n2) := by
-  sorry
+  funext b
+  funext x
+  rw[Function.comp_apply]
+  by_cases h : x = a
+  .
+    simp [depositBank, h]
+    omega
+  .
+    simp[depositBank, h]
 
 
 /- __Exercise (difficulty: 4/4)__ Prove that two withdrawals on the same account have the
@@ -909,6 +940,8 @@ To close the first case, theorem `Nat.sub_sub` may be helpful.
 theorem withdrawBank_additivity (a n1 n2 : Nat) (b : Bank) (h : b a ≥ n1 + n2) :
   (withdrawBank a n2) ((withdrawBank a n1) b) = withdrawBank a (n1 + n2) b := by
   sorry
+
+
 
 end Bank
 

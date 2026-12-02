@@ -1222,14 +1222,7 @@ Hints:
 
 theorem normalize_smallest (b : BinNat) :
     hasLeadingZeros (normalize b) = false := by
-  induction b with
-  | bz => rfl
-  | b0 n ih =>
-    unfold normalize
-    dsimp [binToNat]
-    rw [← binDouble_binToNat]
-    rw [binDouble_hasLeadingZeros]
-    exact ih
+  sorry
 
 
 end Binary_numbers
